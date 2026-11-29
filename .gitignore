@@ -5,3 +5,7 @@ dist
 
 # Artefactos de las pruebas de navegador (Playwright MCP)
 .playwright-mcp/
+
+# Backend .NET
+backend/bin/
+backend/obj/
