@@ -12,7 +12,6 @@ export type EstadoOrden =
   | "Entregado"
   | "Cancelado";
 
-export type FiltroEstado = EstadoOrden | "Todos";
 
 export const FLUJO_ESTADOS: EstadoOrden[] = [
   "Recibido",
@@ -179,7 +178,6 @@ export default function useOrdenesApi() {
 
   // Estado de UI
   const [busqueda, setBusqueda] = useState("");
-  const [filtro, setFiltro] = useState<FiltroEstado>("Todos");
   const [openModal, setOpenModal] = useState(false);
 
   const obtenerOrdenes = useCallback(
@@ -231,8 +229,6 @@ export default function useOrdenesApi() {
     eliminarOrden,
     busqueda,
     setBusqueda,
-    filtro,
-    setFiltro,
     openModal,
     setOpenModal,
   };
