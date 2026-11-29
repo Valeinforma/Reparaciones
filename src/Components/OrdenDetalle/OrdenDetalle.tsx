@@ -19,7 +19,6 @@ import ModalAgregarLinea from "../ModalAgregarLinea/ModalAgregarLinea";
 import {
   describirEquipo,
   ETIQUETAS_ESTADO,
-  formatearFechaHora,
   formatearMoneda,
   FLUJO_ESTADOS,
   type EstadoOrden,
@@ -173,10 +172,6 @@ export default function OrdenDetalle() {
           <Typography sx={{ mt: 0.5 }}>
             {orden.clienteNombre} ·{" "}
             {describirEquipo(orden.equipoTipo, orden.equipoMarca, orden.equipoModelo)}
-          </Typography>
-
-          <Typography variant="body2" color="text.secondary">
-            Ingreso {formatearFechaHora(orden.fechaIngreso)}
           </Typography>
         </Box>
 

@@ -10,7 +10,6 @@ import EstadoBadge from "../EstadoBadge/EstadoBadge";
 import { useOrdenContext } from "../OrdenContext/OrdenContext";
 import {
   describirEquipo,
-  formatearFecha,
   formatearMoneda,
   type IOrden,
 } from "../../Hooks/useOrdenesApi";
@@ -66,9 +65,6 @@ export default function Orden({ orden }: OrdenProps) {
               orden.equipoMarca,
               orden.equipoModelo,
             )}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Ingreso: {formatearFecha(orden.fechaIngreso)}
           </Typography>
           <Typography variant="body1" sx={{ fontWeight: 700, mt: 0.5 }}>
             {formatearMoneda(orden.costo)}
