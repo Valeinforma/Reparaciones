@@ -15,7 +15,7 @@ export default defineConfig({
         // reenvía al backend TechFix. En desarrollo usamos el
         // mismo backend desplegado que render.yaml en producción,
         // así no hace falta levantar la API en local.
-        target: 'https://techfix-backend-z431.onrender.com',
+        target: 'https://reparaciones-backend-ky1l.onrender.com',
         changeOrigin: true,
         secure: false,
         // Render (plan free) duerme la API: damos margen para

@@ -5,8 +5,7 @@ interface OpcionesApi {
   body?: unknown;
 }
 
-// Hace el fetch con la sesión, lanza el mensaje del backend si falla
-// y devuelve el JSON de la respuesta (undefined si vino vacía).
+
 export async function pedirApi<T = unknown>(
   url: string,
   mensajeError: string,
