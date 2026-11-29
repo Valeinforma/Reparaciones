@@ -1,122 +1,41 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import Accordion from "@mui/material/Accordion";
-import AccordionDetails from "@mui/material/AccordionDetails";
-import AccordionSummary from "@mui/material/AccordionSummary";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
+import MenuItem from "@mui/material/MenuItem";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useOrdenDetalleContext } from "../OrdenDetalleContext/OrdenDetalleContext";
 import { useSesion } from "../../Hooks/useSesion";
 import EstadoBadge from "../EstadoBadge/EstadoBadge";
-import EstadoStepper from "../EstadoStepper/EstadoStepper";
 import ModalEditarOrden from "../ModalEditarOrden/ModalEditarOrden";
-import ModalCambioEstado from "../ModalCambioEstado/ModalCambioEstado";
 import ModalAgregarLinea from "../ModalAgregarLinea/ModalAgregarLinea";
 import {
   describirEquipo,
   ETIQUETAS_ESTADO,
-  formatearFecha,
   formatearFechaHora,
   formatearMoneda,
   TRANSICIONES,
+  type EstadoOrden,
 } from "../../Hooks/useOrdenesApi";
 import type { TipoLinea } from "../../Hooks/useOrdenDetalleApi";
-import {
-  avisoError,
-  avisoExito,
-  confirmar,
-} from "../../utils/dialogos";
+import { avisoError, avisoExito, confirmar } from "../../utils/dialogos";
 import { mensajeDeError } from "../../utils/api";
 
 // Una línea de servicio o repuesto, ya normalizada para la vista.
 interface LineaVista {
   id: number;
+  tipo: TipoLinea;
   nombre: string;
   cantidad: number;
   precio: number;
   subtotal: number;
-}
-
-interface ListaLineasProps {
-  titulo: string;
-  tipo: TipoLinea;
-  lineas: LineaVista[];
-  onAgregar: () => void;
-  onQuitar: (tipo: TipoLinea, id: number, nombre: string) => void;
-}
-
-function ListaLineas({
-  titulo,
-  tipo,
-  lineas,
-  onAgregar,
-  onQuitar,
-}: ListaLineasProps) {
-  return (
-    <>
-      <Stack
-        direction="row"
-        useFlexGap
-        spacing={1}
-        sx={{
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          mb: 1,
-        }}
-      >
-        <Typography color="text.secondary">{titulo}</Typography>
-        <Button size="small" variant="outlined" onClick={onAgregar}>
-          + Agregar {tipo}
-        </Button>
-      </Stack>
-
-      {lineas.length === 0 ? (
-        <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>
-          Sin {tipo}s cargados.
-        </Typography>
-      ) : (
-        <Stack divider={<Divider />}>
-          {lineas.map((linea) => (
-            <Stack
-              key={linea.id}
-              direction="row"
-              sx={{ alignItems: "center", gap: 2, py: 1 }}
-            >
-              <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography sx={{ fontWeight: 500 }}>
-                  {linea.nombre}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {linea.cantidad} × {formatearMoneda(linea.precio)}
-                </Typography>
-              </Box>
-
-              <Typography sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>
-                {formatearMoneda(linea.subtotal)}
-              </Typography>
-
-              <IconButton
-                size="small"
-                color="error"
-                aria-label={`Quitar ${linea.nombre}`}
-                onClick={() => onQuitar(tipo, linea.id, linea.nombre)}
-              >
-                ✕
-              </IconButton>
-            </Stack>
-          ))}
-        </Stack>
-      )}
-    </>
-  );
 }
 
 export default function OrdenDetalle() {
@@ -126,12 +45,11 @@ export default function OrdenDetalle() {
     cargando,
     error,
     cargarOrden,
+    cambiarEstado,
     quitarLinea,
     eliminarOrden,
     openEditar,
     setOpenEditar,
-    estadoDestino,
-    setEstadoDestino,
     lineaNueva,
     setLineaNueva,
   } = useOrdenDetalleContext();
@@ -168,27 +86,20 @@ export default function OrdenDetalle() {
   const ocultarRepuestos = sinPermisoRepuestos || sesion?.rol === "Recepcion";
   const transiciones = TRANSICIONES[orden.estado];
 
-  // Se muestran solo las notas con contenido
-  const notas = [
-    { etiqueta: "Problema reportado", valor: orden.problemaReportado },
-    { etiqueta: "Diagnóstico", valor: orden.diagnostico },
-    { etiqueta: "Solución", valor: orden.solucion },
-    { etiqueta: "Observaciones", valor: orden.observaciones },
-  ].filter((nota): nota is { etiqueta: string; valor: string } =>
-    Boolean(nota.valor),
-  );
-
-  const metadatos = [
-    `Ingreso ${formatearFechaHora(orden.fechaIngreso)}`,
-    orden.fechaEstimada
-      ? `Entrega est. ${formatearFecha(orden.fechaEstimada)}`
-      : "Entrega est. sin definir",
-    `Responsable ${orden.usuarioNombre}`,
-    orden.equipoNumeroSerie ? `S/N ${orden.equipoNumeroSerie}` : "",
-  ].filter(Boolean);
-
-  const servicios: LineaVista[] = orden.detallesServicios.map((d) => ({ ...d, nombre: d.servicioNombre }));
-  const repuestos: LineaVista[] = orden.detallesRepuestos.map((d) => ({ ...d, nombre: d.repuestoNombre }));
+  const lineas: LineaVista[] = [
+    ...orden.detallesServicios.map((d) => ({
+      ...d,
+      tipo: "servicio" as const,
+      nombre: d.servicioNombre,
+    })),
+    ...(ocultarRepuestos
+      ? []
+      : orden.detallesRepuestos.map((d) => ({
+          ...d,
+          tipo: "repuesto" as const,
+          nombre: d.repuestoNombre,
+        }))),
+  ];
 
   // Confirma, ejecuta la acción y muestra el resultado (o el error).
   async function confirmarYEjecutar(
@@ -209,11 +120,19 @@ export default function OrdenDetalle() {
     }
   }
 
-  const pedirQuitar = (tipo: TipoLinea, detalleId: number, nombre: string) =>
+  const pedirCambioEstado = (estado: EstadoOrden) =>
     confirmarYEjecutar(
-      `¿Quitar "${nombre}" de la orden? El total se recalcula automáticamente.`,
+      `¿Pasar la orden a ${ETIQUETAS_ESTADO[estado]}?`,
+      estado === "Cancelado" ? "Sí, cancelarla" : "Sí, cambiar",
+      () => cambiarEstado(estado, ""),
+      `Orden en estado ${ETIQUETAS_ESTADO[estado]}`,
+    );
+
+  const pedirQuitar = (linea: LineaVista) =>
+    confirmarYEjecutar(
+      `¿Quitar "${linea.nombre}" de la orden? El total se recalcula automáticamente.`,
       "Sí, quitarlo",
-      () => quitarLinea(tipo, detalleId),
+      () => quitarLinea(linea.tipo, linea.id),
       "Línea quitada",
     );
 
@@ -230,7 +149,7 @@ export default function OrdenDetalle() {
 
   return (
     <section>
-      {/* 1. Encabezado */}
+      {/* Encabezado */}
       <Box
         sx={{
           display: "flex",
@@ -257,7 +176,7 @@ export default function OrdenDetalle() {
           </Typography>
 
           <Typography variant="body2" color="text.secondary">
-            {metadatos.join(" · ")}
+            Ingreso {formatearFechaHora(orden.fechaIngreso)}
           </Typography>
         </Box>
 
@@ -277,65 +196,88 @@ export default function OrdenDetalle() {
         </Alert>
       )}
 
-      {/* 2. Estado */}
-      <Paper variant="outlined" sx={{ p: 2.5, mb: 2 }}>
-        <Typography variant="h3" sx={{ mb: 2 }}>
-          Estado
-        </Typography>
+      <Paper variant="outlined" sx={{ p: 2.5 }}>
+        {/* Estado */}
+        <TextField
+          select
+          size="small"
+          label="Estado"
+          value={orden.estado}
+          onChange={(e) => pedirCambioEstado(e.target.value as EstadoOrden)}
+          disabled={transiciones.length === 0}
+          sx={{ minWidth: 220, mb: 2 }}
+        >
+          <MenuItem value={orden.estado} disabled>
+            {ETIQUETAS_ESTADO[orden.estado]}
+          </MenuItem>
+          {transiciones.map((estado) => (
+            <MenuItem key={estado} value={estado}>
+              {ETIQUETAS_ESTADO[estado]}
+            </MenuItem>
+          ))}
+        </TextField>
 
-        <EstadoStepper estado={orden.estado} />
+        <Divider sx={{ mb: 2 }} />
 
-        <Divider sx={{ my: 2 }} />
+        {/* Trabajo: servicios, repuestos y total */}
+        <Stack
+          direction="row"
+          useFlexGap
+          spacing={1}
+          sx={{
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            mb: 1,
+          }}
+        >
+          <Typography variant="h3">Trabajo</Typography>
+          <Stack direction="row" spacing={1}>
+            <Button size="small" variant="outlined" onClick={() => setLineaNueva("servicio")}>
+              + Servicio
+            </Button>
+            {!ocultarRepuestos && (
+              <Button size="small" variant="outlined" onClick={() => setLineaNueva("repuesto")}>
+                + Repuesto
+              </Button>
+            )}
+          </Stack>
+        </Stack>
 
-        {transiciones.length === 0 ? (
-          <Typography color="text.secondary">
-            La orden está en estado{" "}
-            <strong>{ETIQUETAS_ESTADO[orden.estado]}</strong> y no admite más
-            cambios.
+        {lineas.length === 0 ? (
+          <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>
+            Sin servicios ni repuestos cargados.
           </Typography>
         ) : (
-          <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: "wrap" }}>
-            {transiciones.map((estado) => (
-              <Button
-                key={estado}
-                variant="contained"
-                color={estado === "Cancelado" ? "error" : "primary"}
-                onClick={() => setEstadoDestino(estado)}
+          <Stack divider={<Divider />}>
+            {lineas.map((linea) => (
+              <Stack
+                key={`${linea.tipo}-${linea.id}`}
+                direction="row"
+                sx={{ alignItems: "center", gap: 2, py: 1 }}
               >
-                {estado === "Cancelado"
-                  ? "Cancelar orden"
-                  : `Pasar a ${ETIQUETAS_ESTADO[estado]}`}
-              </Button>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography sx={{ fontWeight: 500 }}>{linea.nombre}</Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {linea.cantidad} × {formatearMoneda(linea.precio)} · {linea.tipo}
+                  </Typography>
+                </Box>
+
+                <Typography sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>
+                  {formatearMoneda(linea.subtotal)}
+                </Typography>
+
+                <IconButton
+                  size="small"
+                  color="error"
+                  aria-label={`Quitar ${linea.nombre}`}
+                  onClick={() => pedirQuitar(linea)}
+                >
+                  ✕
+                </IconButton>
+              </Stack>
             ))}
           </Stack>
-        )}
-      </Paper>
-
-      {/* 3. Trabajo: servicios, repuestos y total */}
-      <Paper variant="outlined" sx={{ p: 2.5, mb: 2 }}>
-        <Typography variant="h3" sx={{ mb: 1 }}>
-          Trabajo
-        </Typography>
-
-        <ListaLineas
-          titulo="Servicios"
-          tipo="servicio"
-          lineas={servicios}
-          onAgregar={() => setLineaNueva("servicio")}
-          onQuitar={pedirQuitar}
-        />
-
-        {!ocultarRepuestos && (
-          <>
-            <Divider sx={{ my: 2 }} />
-            <ListaLineas
-              titulo="Repuestos"
-              tipo="repuesto"
-              lineas={repuestos}
-              onAgregar={() => setLineaNueva("repuesto")}
-              onQuitar={pedirQuitar}
-            />
-          </>
         )}
 
         <Divider sx={{ my: 2 }} />
@@ -351,59 +293,10 @@ export default function OrdenDetalle() {
         </Stack>
       </Paper>
 
-      {/* 4. Notas (colapsadas) */}
-      <Accordion
-        disabled={notas.length === 0}
-        disableGutters
-        sx={{
-          border: "1px solid",
-          borderColor: "divider",
-          borderRadius: 2,
-          "&::before": { display: "none" },
-        }}
-      >
-        <AccordionSummary expandIcon={<span aria-hidden>▾</span>}>
-          <Typography sx={{ fontWeight: 600 }}>
-            {notas.length > 0
-              ? `Notas de la orden (${notas.length})`
-              : "Sin notas"}
-          </Typography>
-        </AccordionSummary>
-
-        <AccordionDetails>
-          <Stack spacing={2}>
-            {notas.map((nota) => (
-              <Box key={nota.etiqueta}>
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={{ textTransform: "uppercase", letterSpacing: "0.5px" }}
-                >
-                  {nota.etiqueta}
-                </Typography>
-                <Typography>{nota.valor}</Typography>
-              </Box>
-            ))}
-          </Stack>
-        </AccordionDetails>
-      </Accordion>
-
-      {openEditar && (
-        <ModalEditarOrden onCerrar={() => setOpenEditar(false)} />
-      )}
-
-      {estadoDestino && (
-        <ModalCambioEstado
-          destino={estadoDestino}
-          onCerrar={() => setEstadoDestino(null)}
-        />
-      )}
+      {openEditar && <ModalEditarOrden onCerrar={() => setOpenEditar(false)} />}
 
       {lineaNueva && (
-        <ModalAgregarLinea
-          tipo={lineaNueva}
-          onCerrar={() => setLineaNueva(null)}
-        />
+        <ModalAgregarLinea tipo={lineaNueva} onCerrar={() => setLineaNueva(null)} />
       )}
     </section>
   );

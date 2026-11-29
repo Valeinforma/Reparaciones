@@ -54,7 +54,6 @@ export default function useOrdenDetalleApi(id: number) {
 
   // Estado de UI (modales)
   const [openEditar, setOpenEditar] = useState(false);
-  const [estadoDestino, setEstadoDestino] = useState<EstadoOrden | null>(null);
   const [lineaNueva, setLineaNueva] = useState<TipoLinea | null>(null);
 
   // GET /api/ordenes/{id}
@@ -159,8 +158,6 @@ export default function useOrdenDetalleApi(id: number) {
     eliminarOrden,
     openEditar,
     setOpenEditar,
-    estadoDestino,
-    setEstadoDestino,
     lineaNueva,
     setLineaNueva,
   };

@@ -19,9 +19,6 @@ export default function ModalEditarOrden({
   const [problemaReportado, setProblemaReportado] = useState(
     orden?.problemaReportado ?? "",
   );
-  const [fechaEstimada, setFechaEstimada] = useState(
-    paraInputFecha(orden?.fechaEstimada),
-  );
   const [observaciones, setObservaciones] = useState(
     orden?.observaciones ?? "",
   );
@@ -50,7 +47,8 @@ export default function ModalEditarOrden({
     try {
       await editarOrden({
         problemaReportado: problemaReportado.trim() || null,
-        fechaEstimada: fechaEstimada || null,
+        // Ya no se edita desde la UI: se reenvía la que tenga guardada
+        fechaEstimada: paraInputFecha(orden?.fechaEstimada) || null,
         observaciones: observaciones.trim() || null,
       });
       avisoExito("Orden actualizada");
@@ -65,15 +63,6 @@ export default function ModalEditarOrden({
     <Modal titulo="Editar orden" onCerrar={onCerrar}>
       <form onSubmit={alGuardar}>
         <Stack spacing={2}>
-          <TextField
-            fullWidth
-            type="date"
-            label="Fecha estimada de entrega"
-            value={fechaEstimada}
-            onChange={(e) => setFechaEstimada(e.target.value)}
-            slotProps={{ inputLabel: { shrink: true } }}
-          />
-
           <TextField
             fullWidth
             multiline

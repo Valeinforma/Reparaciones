@@ -30,7 +30,6 @@ export default function ModalAltaOrden({ onCerrar }: ModalAltaOrdenProps) {
   const [cargandoEquipos, setCargandoEquipos] = useState(false);
   const [errorEquipos, setErrorEquipos] = useState<string | null>(null);
 
-  const [fechaEstimada, setFechaEstimada] = useState("");
   const [problemaReportado, setProblemaReportado] = useState("");
   const [observaciones, setObservaciones] = useState("");
 
@@ -82,7 +81,7 @@ export default function ModalAltaOrden({ onCerrar }: ModalAltaOrdenProps) {
     const datos: IOrdenInput = {
       equipoId,
       usuarioId: sesion.id,
-      fechaEstimada: fechaEstimada || null,
+      fechaEstimada: null,
       problemaReportado: problemaReportado.trim() || null,
       observaciones: observaciones.trim() || null,
     };
@@ -156,15 +155,6 @@ export default function ModalAltaOrden({ onCerrar }: ModalAltaOrdenProps) {
               sección Equipos y volvé a intentar.
             </Alert>
           )}
-
-          <TextField
-            fullWidth
-            type="date"
-            label="Fecha estimada de entrega"
-            value={fechaEstimada}
-            onChange={(e) => setFechaEstimada(e.target.value)}
-            slotProps={{ inputLabel: { shrink: true } }}
-          />
 
           <TextField
             fullWidth
