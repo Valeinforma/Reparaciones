@@ -21,7 +21,7 @@ import {
   ETIQUETAS_ESTADO,
   formatearFechaHora,
   formatearMoneda,
-  TRANSICIONES,
+  FLUJO_ESTADOS,
   type EstadoOrden,
 } from "../../Hooks/useOrdenesApi";
 import type { TipoLinea } from "../../Hooks/useOrdenDetalleApi";
@@ -84,7 +84,7 @@ export default function OrdenDetalle() {
 
   // El rol Recepcion no tiene acceso a /api/repuestos
   const ocultarRepuestos = sinPermisoRepuestos || sesion?.rol === "Recepcion";
-  const transiciones = TRANSICIONES[orden.estado];
+  const todosLosEstados: EstadoOrden[] = [...FLUJO_ESTADOS, "Cancelado"];
 
   const lineas: LineaVista[] = [
     ...orden.detallesServicios.map((d) => ({
@@ -204,14 +204,10 @@ export default function OrdenDetalle() {
           label="Estado"
           value={orden.estado}
           onChange={(e) => pedirCambioEstado(e.target.value as EstadoOrden)}
-          disabled={transiciones.length === 0}
           sx={{ minWidth: 220, mb: 2 }}
         >
-          <MenuItem value={orden.estado} disabled>
-            {ETIQUETAS_ESTADO[orden.estado]}
-          </MenuItem>
-          {transiciones.map((estado) => (
-            <MenuItem key={estado} value={estado}>
+          {todosLosEstados.map((estado) => (
+            <MenuItem key={estado} value={estado} disabled={estado === orden.estado}>
               {ETIQUETAS_ESTADO[estado]}
             </MenuItem>
           ))}

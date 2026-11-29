@@ -33,16 +33,6 @@ export const ETIQUETAS_ESTADO: Record<EstadoOrden, string> = {
   Cancelado: "Cancelado",
 };
 
-export const TRANSICIONES: Record<EstadoOrden, EstadoOrden[]> = {
-  Recibido: ["EnDiagnostico", "Cancelado"],
-  EnDiagnostico: ["Presupuestado", "Cancelado"],
-  Presupuestado: ["EnReparacion", "Cancelado"],
-  EnReparacion: ["Listo", "Cancelado"],
-  Listo: ["Entregado"],
-  Entregado: [],
-  Cancelado: [],
-};
-
 export interface IOrdenDetalle {
   id: number;
   servicioId: number;
