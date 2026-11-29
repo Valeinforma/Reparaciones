@@ -15,7 +15,6 @@ public record ClienteCreateDto
     [MaxLength(30)]
     public string? Telefono { get; init; }
 
-    [EmailAddress]
     [MaxLength(150)]
     public string? Email { get; init; }
 
@@ -36,7 +35,6 @@ public record ClienteUpdateDto
     [MaxLength(30)]
     public string? Telefono { get; init; }
 
-    [EmailAddress]
     [MaxLength(150)]
     public string? Email { get; init; }
 

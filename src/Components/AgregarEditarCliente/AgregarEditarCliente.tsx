@@ -38,12 +38,6 @@ export default function AgregarEditarCliente({
       return;
     }
 
-    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError("El email no tiene un formato válido.");
-      return;
-    }
-
-    // Campos vacíos → null (el DTO del backend los acepta así)
     const datos = {
       nombre: nombre.trim(),
       apellido: apellido.trim(),
@@ -104,7 +98,6 @@ export default function AgregarEditarCliente({
           <TextField
             fullWidth
             label="Email"
-            type="email"
             placeholder="cliente@correo.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}

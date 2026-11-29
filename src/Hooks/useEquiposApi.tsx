@@ -4,7 +4,7 @@ import type { EstadoOrden } from "./useOrdenesApi";
 import { pedirApi } from "../utils/api";
 import useCarga from "./useCarga";
 
-// Forma de los datos que devuelve /api/equipos.
+
 export interface IEquipo {
   id: number;
   clienteId: number;
@@ -17,7 +17,7 @@ export interface IEquipo {
   ordenEstado: EstadoOrden | null;
 }
 
-// Cuerpo de POST/PUT /api/equipos (vacíos → null en el form).
+
 export interface IEquipoInput {
   clienteId: number;
   tipo?: string | null;
