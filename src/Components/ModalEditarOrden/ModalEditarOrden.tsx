@@ -47,7 +47,6 @@ export default function ModalEditarOrden({
     try {
       await editarOrden({
         problemaReportado: problemaReportado.trim() || null,
-        // Ya no se edita desde la UI: se reenvía la que tenga guardada
         fechaEstimada: paraInputFecha(orden?.fechaEstimada) || null,
         observaciones: observaciones.trim() || null,
       });

@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useCallback } from "react";
 import { pedirApi } from "../utils/api";
 import useCarga from "./useCarga";
@@ -11,7 +10,6 @@ export type EstadoOrden =
   | "Listo"
   | "Entregado"
   | "Cancelado";
-
 
 export const FLUJO_ESTADOS: EstadoOrden[] = [
   "Recibido",
@@ -75,7 +73,6 @@ export interface IOrden {
   detallesRepuestos: IOrdenRepuestoDetalle[];
 }
 
-// POST /api/ordenes → entra en Recibido con numeroOrden autogenerado
 export interface IOrdenInput {
   equipoId: number;
   usuarioId: number;
@@ -84,9 +81,6 @@ export interface IOrdenInput {
   observaciones?: string | null;
 }
 
-// PUT /api/ordenes/{id}: si se envía detallesServicios O
-// detallesRepuestos, el backend REEMPLAZA AMBOS listados →
-// mandar siempre los dos arrays juntos.
 export interface IOrdenUpdateInput {
   problemaReportado?: string | null;
   fechaEstimada?: string | null;
@@ -96,7 +90,6 @@ export interface IOrdenUpdateInput {
   detallesRepuestos?: { repuestoId: number; cantidad: number }[];
 }
 
-// PUT /api/ordenes/{id}/estado
 export interface IOrdenEstadoInput {
   estado: EstadoOrden;
   diagnostico?: string | null;
@@ -104,7 +97,6 @@ export interface IOrdenEstadoInput {
   observaciones?: string | null;
 }
 
-// Catálogos para los selects del detalle
 export interface IServicio {
   id: number;
   nombre: string;
@@ -120,9 +112,6 @@ export interface IRepuesto {
   activo: boolean;
 }
 
-// ==========================================================
-// Formato de fechas y moneda de las pantallas de órdenes.
-// ==========================================================
 const FORMATO_FECHA = new Intl.DateTimeFormat("es-AR", {
   day: "2-digit",
   month: "2-digit",
@@ -157,7 +146,6 @@ export function formatearMoneda(valor: number): string {
   return FORMATO_MONEDA.format(valor);
 }
 
-// <input type="date"> trabaja con "YYYY-MM-DD"
 export function paraInputFecha(iso: string | null | undefined): string {
   return iso ? iso.slice(0, 10) : "";
 }
@@ -176,7 +164,6 @@ export default function useOrdenesApi() {
   const [ordenes, setOrdenes] = useState<IOrden[]>([]);
   const { cargando, error, ejecutar } = useCarga();
 
-  // Estado de UI
   const [busqueda, setBusqueda] = useState("");
   const [openModal, setOpenModal] = useState(false);
 
@@ -190,7 +177,6 @@ export default function useOrdenesApi() {
     [ejecutar],
   );
 
-  // La orden nueva entra en estado Recibido.
   const agregarOrden = useCallback(
     (orden: IOrdenInput) =>
       ejecutar(async () => {
@@ -204,7 +190,6 @@ export default function useOrdenesApi() {
     [ejecutar],
   );
 
-  // Al eliminar, el backend restaura el stock de repuestos.
   const eliminarOrden = useCallback(
     (id: number) =>
       ejecutar(async () => {

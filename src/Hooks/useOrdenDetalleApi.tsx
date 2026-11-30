@@ -1,5 +1,4 @@
 
-
 import { useState, useEffect, useCallback } from "react";
 import type {
   EstadoOrden,
@@ -21,9 +20,6 @@ interface LineaEnvio {
   cantidad: number;
 }
 
-// Si se manda un array de líneas, el backend REEMPLAZA los dos:
-// por eso siempre se reenvían servicios y repuestos completos
-// (opcionalmente sin la línea que se quiere quitar).
 function lineasParaEnviar(orden: IOrden, quitar?: { tipo: TipoLinea; detalleId: number }) {
   const seQueda = (tipo: TipoLinea, id: number) =>
     !(quitar && quitar.tipo === tipo && quitar.detalleId === id);
@@ -52,11 +48,9 @@ export default function useOrdenDetalleApi(id: number) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Estado de UI (modales)
   const [openEditar, setOpenEditar] = useState(false);
   const [lineaNueva, setLineaNueva] = useState<TipoLinea | null>(null);
 
-  // GET /api/ordenes/{id}
   const cargarOrden = useCallback(async () => {
     setCargando(true);
     setError(null);
@@ -69,8 +63,6 @@ export default function useOrdenDetalleApi(id: number) {
     }
   }, [id]);
 
-  // Catálogos para el modal de líneas. Si fallan, el modal queda vacío.
-  // El rol Recepcion recibe 403 en repuestos.
   const cargarCatalogos = useCallback(async () => {
     const opciones = { headers: headersSesion() };
     const [resServicios, resRepuestos] = await Promise.all([
@@ -82,8 +74,6 @@ export default function useOrdenDetalleApi(id: number) {
     else if (resRepuestos?.status === 403) setSinPermisoRepuestos(true);
   }, []);
 
-  // PUT /api/ordenes/{id} y recarga para ver los costos actualizados.
-  // Para editar textos se mandan sin arrays: así el backend no toca las líneas.
   const editarOrden = useCallback(
     async (cuerpo: IOrdenUpdateInput) => {
       await pedirApi(`${URL_BASE}/${id}`, "Error al actualizar la orden", {
@@ -95,7 +85,6 @@ export default function useOrdenDetalleApi(id: number) {
     [id, cargarOrden],
   );
 
-  // La nota va en el campo que corresponde al estado destino.
   const cambiarEstado = useCallback(
     async (estado: EstadoOrden, nota: string) => {
       const texto = nota.trim() || null;

@@ -45,7 +45,6 @@ export default function ModalAltaOrden({ onCerrar }: ModalAltaOrdenProps) {
       return;
     }
 
-    // "vivo" evita guardar la respuesta si el cliente cambió antes de que llegue
     let vivo = true;
     setCargandoEquipos(true);
     pedirApi<IEquipo[]>(`/api/equipos?clienteId=${clienteId}`, "Error al obtener los equipos")
@@ -94,7 +93,6 @@ export default function ModalAltaOrden({ onCerrar }: ModalAltaOrdenProps) {
       avisoExito("Orden creada");
       onCerrar();
 
-      // Directo al detalle de la orden recién creada
       if (nueva) navigate(`/ordenes/${nueva.id}`);
     } catch (err) {
       setError(mensajeDeError(err));

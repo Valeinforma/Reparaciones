@@ -9,7 +9,6 @@ export interface ISesion {
 
 const CLAVE_SESION = "techfix_sesion";
 
-// Único rol con acceso a la app
 export const ROL_PERMITIDO = "Admin";
 
 let cacheSesion: ISesion | null | undefined;
@@ -19,7 +18,6 @@ export function obtenerSesion(): ISesion | null {
   const crudo = localStorage.getItem(CLAVE_SESION);
   const guardada = crudo ? (JSON.parse(crudo) as ISesion) : null;
 
-  
   if (guardada && guardada.rol !== ROL_PERMITIDO) {
     localStorage.removeItem(CLAVE_SESION);
     cacheSesion = null;
@@ -95,7 +93,6 @@ export async function iniciarSesion(email: string, password: string): Promise<IS
     throw new Error("Respuesta inválida del servidor.");
   }
 
-  // Solo el administrador puede entrar a esta app
   if (datos.rol !== ROL_PERMITIDO) {
     throw new Error("Solo el usuario administrador puede ingresar.");
   }

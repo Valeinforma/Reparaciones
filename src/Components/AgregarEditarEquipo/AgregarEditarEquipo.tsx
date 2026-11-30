@@ -12,7 +12,7 @@ import { avisoExito } from "../../utils/dialogos";
 import { mensajeDeError } from "../../utils/api";
 
 interface AgregarEditarEquipoProps {
-  inicial: IEquipo | null; // null = alta
+  inicial: IEquipo | null;
   onCerrar: () => void;
 }
 

@@ -1,5 +1,3 @@
-
-
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Layout from '../Layout/Layout';
 import Login from '../Login/Login';
@@ -13,7 +11,6 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
 
-      {/* Rutas protegidas: Layout hace de guard + shell */}
       <Route element={<Layout />}>
         <Route path="/" element={<Navigate to="/ordenes" replace />} />
         <Route path="/ordenes" element={<AppOrdenes />} />

@@ -1,8 +1,5 @@
 import { createTheme } from "@mui/material/styles";
 
-// Tema de MUI con la paleta oscura de Reparaciones:
-// se conservan los colores del proyecto y se adopta la
-// estructura visual del repo (tipografía, radios y sombras).
 export const tema = createTheme({
   palette: {
     mode: "dark",

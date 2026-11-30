@@ -11,7 +11,6 @@ export default function useClientesApi() {
   const [clientes, setClientes] = useState<ICliente[]>([]);
   const { cargando, error, ejecutar } = useCarga();
 
-  // Estado de UI (búsqueda y modales)
   const [busqueda, setBusqueda] = useState("");
   const [openModal, setOpenModal] = useState(false);
   const [clienteSeleccionado, setClienteSeleccionado] = useState<ICliente | null>(null);
@@ -40,7 +39,6 @@ export default function useClientesApi() {
     [ejecutar],
   );
 
-  // El PUT responde { mensaje }: actualizamos la lista con los datos del form.
   const editarCliente = useCallback(
     (id: number, cliente: Partial<ICliente>) =>
       ejecutar(async () => {

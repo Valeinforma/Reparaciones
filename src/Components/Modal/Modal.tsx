@@ -13,7 +13,6 @@ interface ModalProps {
   ancho?: "normal" | "ancho";
 }
 
-// Portal a <div id="modal">, igual que el repo.
 export default function Modal({
   titulo,
   onCerrar,

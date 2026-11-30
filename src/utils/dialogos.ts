@@ -1,7 +1,6 @@
 import Swal from "sweetalert2";
 import type { SweetAlertOptions } from "sweetalert2";
 
-// Configuración de SweetAlert2 con la paleta oscura del proyecto.
 const ESTILO_OSCURO = {
   background: "#1e293b",
   color: "#e2e8f0",

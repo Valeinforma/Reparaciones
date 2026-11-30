@@ -36,7 +36,6 @@ export default function ClientesList() {
     );
   }, [clientes, busqueda]);
 
-  // null = alta, con cliente = edición
   function abrirModal(cliente: (typeof clientes)[number] | null) {
     setClienteSeleccionado(cliente);
     setOpenModal(true);

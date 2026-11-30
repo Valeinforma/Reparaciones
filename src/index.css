@@ -36,8 +36,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Misma estructura que el repo: columna centrada de 1126px
-   con bordes laterales, pero sobre la paleta oscura. */
 #root {
   width: 1126px;
   max-width: 100%;
@@ -73,8 +71,6 @@ p {
   margin: 0;
 }
 
-/* --- Barra de listados (buscador + botón de alta) --- */
-
 .listado-barra {
   display: flex;
   flex-wrap: wrap;
@@ -83,8 +79,6 @@ p {
   gap: 12px;
   margin-bottom: 20px;
 }
-
-/* --- Grilla de tarjetas (clientes / equipos / órdenes) --- */
 
 .grilla {
   display: grid;

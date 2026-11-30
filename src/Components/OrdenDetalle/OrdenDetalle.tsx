@@ -27,7 +27,6 @@ import type { TipoLinea } from "../../Hooks/useOrdenDetalleApi";
 import { avisoError, avisoExito, confirmar } from "../../utils/dialogos";
 import { mensajeDeError } from "../../utils/api";
 
-// Una línea de servicio o repuesto, ya normalizada para la vista.
 interface LineaVista {
   id: number;
   tipo: TipoLinea;
@@ -81,7 +80,6 @@ export default function OrdenDetalle() {
     );
   }
 
-  // El rol Recepcion no tiene acceso a /api/repuestos
   const ocultarRepuestos = sinPermisoRepuestos || sesion?.rol === "Recepcion";
   const todosLosEstados: EstadoOrden[] = [...FLUJO_ESTADOS, "Cancelado"];
 
@@ -100,7 +98,6 @@ export default function OrdenDetalle() {
         }))),
   ];
 
-  // Confirma, ejecuta la acción y muestra el resultado (o el error).
   async function confirmarYEjecutar(
     texto: string,
     textoBoton: string,
@@ -148,7 +145,6 @@ export default function OrdenDetalle() {
 
   return (
     <section>
-      {/* Encabezado */}
       <Box
         sx={{
           display: "flex",
@@ -192,7 +188,6 @@ export default function OrdenDetalle() {
       )}
 
       <Paper variant="outlined" sx={{ p: 2.5 }}>
-        {/* Estado */}
         <TextField
           select
           size="small"
@@ -210,7 +205,6 @@ export default function OrdenDetalle() {
 
         <Divider sx={{ mb: 2 }} />
 
-        {/* Trabajo: servicios, repuestos y total */}
         <Stack
           direction="row"
           useFlexGap

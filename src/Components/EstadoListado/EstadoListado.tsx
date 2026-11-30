@@ -8,14 +8,12 @@ import Typography from "@mui/material/Typography";
 interface EstadoListadoProps {
   cargando: boolean;
   error: string | null;
-  total: number; // elementos cargados
-  visibles: number; // elementos que pasan la búsqueda/filtro
+  total: number;
+  visibles: number;
   mensajeVacio: string;
   onReintentar: () => void;
 }
 
-// Muestra lo que corresponde arriba de una grilla: spinner,
-// error (con botón Reintentar) o el mensaje de lista vacía.
 export default function EstadoListado({
   cargando,
   error,

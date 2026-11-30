@@ -21,7 +21,6 @@ export default function EquiposList() {
     setEquipoSeleccionado,
   } = useEquipoContext();
 
-  // Filtro en memoria: tipo / marca / modelo / serie / cliente
   const equiposVisibles = useMemo(() => {
     const termino = busqueda.trim().toLowerCase();
 
@@ -40,7 +39,6 @@ export default function EquiposList() {
     );
   }, [equipos, busqueda]);
 
-  // null = alta, con equipo = edición
   function abrirModal(equipo: (typeof equipos)[number] | null) {
     setEquipoSeleccionado(equipo);
     setOpenModal(true);
