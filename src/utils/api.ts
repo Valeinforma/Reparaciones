@@ -1,4 +1,5 @@
 import { headersSesion, leerError } from "../Hooks/useSesion";
+import { API_BASE } from "./config";
 
 interface OpcionesApi {
   method?: "GET" | "POST" | "PUT" | "DELETE";
@@ -11,7 +12,7 @@ export async function pedirApi<T = unknown>(
   mensajeError: string,
   { method = "GET", body }: OpcionesApi = {},
 ): Promise<T> {
-  const respuesta = await fetch(url, {
+  const respuesta = await fetch(API_BASE + url, {
     method,
     headers:
       body === undefined

@@ -13,14 +13,10 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>
     {
-        policy.WithOrigins(
-                "http://localhost:5173",
-                "http://localhost:3000",
-                //3001: puerto estable de desarrollo cuando el puerto3000
-                // lo ocupa otro proyecto de la máquina (Electronic Store).
-                "http://localhost:3001",
-                // Frontend publicado en Render.
-                "https://proyecto-almanaque.onrender.com")
+        policy.SetIsOriginAllowed(origen =>
+                Uri.TryCreate(origen, UriKind.Absolute, out var uri) &&
+                (uri.Host == "localhost" ||
+                 (uri.Scheme == "https" && uri.Host.EndsWith(".onrender.com"))))
             .AllowAnyMethod()
             .AllowAnyHeader();
     });

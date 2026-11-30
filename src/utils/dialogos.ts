@@ -5,7 +5,7 @@ const ESTILO_OSCURO = {
   background: "#1e293b",
   color: "#e2e8f0",
 };
-
+  
 const BASE_CONFIRMAR: SweetAlertOptions = {
   title: "¿Estás seguro?",
   icon: "warning",

@@ -9,6 +9,7 @@ import type {
   IServicio,
 } from "./useOrdenesApi";
 import { headersSesion } from "./useSesion";
+import { API_BASE } from "../utils/config";
 import { pedirApi, mensajeDeError } from "../utils/api";
 
 const URL_BASE = "/api/ordenes";
@@ -66,8 +67,8 @@ export default function useOrdenDetalleApi(id: number) {
   const cargarCatalogos = useCallback(async () => {
     const opciones = { headers: headersSesion() };
     const [resServicios, resRepuestos] = await Promise.all([
-      fetch("/api/servicios?soloActivos=true", opciones).catch(() => null),
-      fetch("/api/repuestos?soloActivos=true", opciones).catch(() => null),
+      fetch(API_BASE + "/api/servicios?soloActivos=true", opciones).catch(() => null),
+      fetch(API_BASE + "/api/repuestos?soloActivos=true", opciones).catch(() => null),
     ]);
     if (resServicios?.ok) setServicios(await resServicios.json());
     if (resRepuestos?.ok) setRepuestos(await resRepuestos.json());
