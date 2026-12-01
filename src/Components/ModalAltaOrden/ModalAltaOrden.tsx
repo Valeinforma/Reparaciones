@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
@@ -10,10 +10,11 @@ import { useOrdenContext } from "../OrdenContext/OrdenContext";
 import { useClienteContext } from "../ClienteContext/ClienteContext";
 import { useSesion } from "../../Hooks/useSesion";
 import useEliminados from "../../Hooks/useEliminados";
-import type { IEquipo } from "../../Hooks/useEquiposApi";
-import { describirEquipo, type IOrdenInput } from "../../Hooks/useOrdenesApi";
-import { avisoExito } from "../../utils/dialogos";
-import { pedirApi, mensajeDeError } from "../../utils/api";
+import useEquiposDeCliente from "../../Hooks/useEquiposDeCliente";
+import type { IOrdenInput } from "../../Interfaces/IOrden";
+import { describirEquipo } from "../../Utils/formato";
+import { avisoExito } from "../../Utils/dialogos";
+import { mensajeDeError } from "../../Utils/api";
 
 interface ModalAltaOrdenProps {
   onCerrar: () => void;
@@ -29,36 +30,24 @@ export default function ModalAltaOrden({ onCerrar }: ModalAltaOrdenProps) {
 
   const [clienteId, setClienteId] = useState(0);
   const [equipoId, setEquipoId] = useState(0);
-  const [equipos, setEquipos] = useState<IEquipo[] | null>(null);
-  const [cargandoEquipos, setCargandoEquipos] = useState(false);
-  const [errorEquipos, setErrorEquipos] = useState<string | null>(null);
+
+  const {
+    equipos: equiposDelCliente,
+    cargando: cargandoEquipos,
+    error: errorEquipos,
+  } = useEquiposDeCliente(clienteId);
+
+  // Un equipo en la papelera no se puede elegir para una orden nueva.
+  const equipos = useMemo(
+    () => equiposDelCliente?.filter((equipo) => !equiposEliminados.has(equipo.id)) ?? null,
+    [equiposDelCliente, equiposEliminados],
+  );
 
   const [problemaReportado, setProblemaReportado] = useState("");
   const [observaciones, setObservaciones] = useState("");
 
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setEquipoId(0);
-    setErrorEquipos(null);
-
-    if (!clienteId) {
-      setEquipos(null);
-      return;
-    }
-
-    let vivo = true;
-    setCargandoEquipos(true);
-    pedirApi<IEquipo[]>(`/api/equipos?clienteId=${clienteId}`, "Error al obtener los equipos")
-      .then((datos) => vivo && setEquipos(datos.filter((equipo) => !equiposEliminados.has(equipo.id))))
-      .catch((err) => vivo && setErrorEquipos(mensajeDeError(err)))
-      .finally(() => vivo && setCargandoEquipos(false));
-
-    return () => {
-      vivo = false;
-    };
-  }, [clienteId, equiposEliminados]);
 
   async function alGuardar(e: React.FormEvent) {
     e.preventDefault();
@@ -113,7 +102,11 @@ export default function ModalAltaOrden({ onCerrar }: ModalAltaOrdenProps) {
               fullWidth
               label="Cliente *"
               value={clienteId}
-              onChange={(e) => setClienteId(Number(e.target.value))}
+              onChange={(e) => {
+                // Al cambiar de cliente, el equipo elegido deja de tener sentido.
+                setClienteId(Number(e.target.value));
+                setEquipoId(0);
+              }}
               autoFocus
             >
               <MenuItem value={0}>Seleccioná un cliente…</MenuItem>

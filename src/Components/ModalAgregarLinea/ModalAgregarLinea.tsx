@@ -8,10 +8,10 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import Modal from "../Modal/Modal";
 import { useOrdenDetalleContext } from "../OrdenDetalleContext/OrdenDetalleContext";
-import { formatearMoneda } from "../../Hooks/useOrdenesApi";
-import type { TipoLinea } from "../../Hooks/useOrdenDetalleApi";
-import { avisoExito } from "../../utils/dialogos";
-import { mensajeDeError } from "../../utils/api";
+import { formatearMoneda } from "../../Utils/formato";
+import type { TipoLinea } from "../../Interfaces/IOrden";
+import { avisoExito } from "../../Utils/dialogos";
+import { mensajeDeError } from "../../Utils/api";
 
 interface ModalAgregarLineaProps {
   tipo: TipoLinea;

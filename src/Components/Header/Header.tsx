@@ -1,6 +1,6 @@
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { borrarSesion } from "../../Hooks/useSesion";
-import type { ISesion } from "../../Hooks/useSesion";
+import { borrarSesion } from "../../Utils/sesion";
+import type ISesion from "../../Interfaces/ISesion";
 import "./Header.css";
 
 const MENU = [

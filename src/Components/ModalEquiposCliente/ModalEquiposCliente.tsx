@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import CircularProgress from "@mui/material/CircularProgress";
@@ -8,8 +7,7 @@ import Typography from "@mui/material/Typography";
 import Modal from "../Modal/Modal";
 import EstadoBadge from "../EstadoBadge/EstadoBadge";
 import type ICliente from "../../Interfaces/ICliente";
-import type { IEquipo } from "../../Hooks/useEquiposApi";
-import { pedirApi, mensajeDeError } from "../../utils/api";
+import useEquiposDeCliente from "../../Hooks/useEquiposDeCliente";
 
 interface ModalEquiposClienteProps {
   cliente: ICliente;
@@ -20,19 +18,7 @@ export default function ModalEquiposCliente({
   cliente,
   onCerrar,
 }: ModalEquiposClienteProps) {
-  const [equipos, setEquipos] = useState<IEquipo[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let vivo = true;
-    pedirApi<IEquipo[]>(`/api/equipos?clienteId=${cliente.id}`, "Error al obtener los equipos")
-      .then((datos) => vivo && setEquipos(datos))
-      .catch((err) => vivo && setError(mensajeDeError(err)));
-
-    return () => {
-      vivo = false;
-    };
-  }, [cliente.id]);
+  const { equipos, error } = useEquiposDeCliente(cliente.id);
 
   return (
     <Modal

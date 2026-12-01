@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { mensajeDeError } from "../utils/api";
+import { mensajeDeError } from "../Utils/api";
 
 export default function useCarga(cargandoInicial = false) {
   const [cargando, setCargando] = useState(cargandoInicial);

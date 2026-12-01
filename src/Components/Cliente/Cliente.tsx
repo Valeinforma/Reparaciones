@@ -7,7 +7,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type ICliente from "../../Interfaces/ICliente";
 import { useClienteContext } from "../ClienteContext/ClienteContext";
-import { avisoExito, confirmar } from "../../utils/dialogos";
+import { avisoExito, confirmar } from "../../Utils/dialogos";
 
 interface ClienteProps {
   cliente: ICliente;

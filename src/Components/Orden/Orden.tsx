@@ -8,12 +8,9 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import EstadoBadge from "../EstadoBadge/EstadoBadge";
 import { useOrdenContext } from "../OrdenContext/OrdenContext";
-import {
-  describirEquipo,
-  formatearMoneda,
-  type IOrden,
-} from "../../Hooks/useOrdenesApi";
-import { avisoExito, confirmar } from "../../utils/dialogos";
+import { describirEquipo, formatearMoneda } from "../../Utils/formato";
+import type IOrden from "../../Interfaces/IOrden";
+import { avisoExito, confirmar } from "../../Utils/dialogos";
 
 interface OrdenProps {
   orden: IOrden;

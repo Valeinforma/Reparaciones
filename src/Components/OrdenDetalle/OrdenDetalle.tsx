@@ -16,16 +16,11 @@ import { useSesion } from "../../Hooks/useSesion";
 import EstadoBadge from "../EstadoBadge/EstadoBadge";
 import ModalEditarOrden from "../ModalEditarOrden/ModalEditarOrden";
 import ModalAgregarLinea from "../ModalAgregarLinea/ModalAgregarLinea";
-import {
-  describirEquipo,
-  ETIQUETAS_ESTADO,
-  formatearMoneda,
-  FLUJO_ESTADOS,
-  type EstadoOrden,
-} from "../../Hooks/useOrdenesApi";
-import type { TipoLinea } from "../../Hooks/useOrdenDetalleApi";
-import { avisoError, avisoExito, confirmar } from "../../utils/dialogos";
-import { mensajeDeError } from "../../utils/api";
+import { describirEquipo, formatearMoneda } from "../../Utils/formato";
+import { ETIQUETAS_ESTADO, FLUJO_ESTADOS } from "../../Utils/estados";
+import type { EstadoOrden, TipoLinea } from "../../Interfaces/IOrden";
+import { avisoError, avisoExito, confirmar } from "../../Utils/dialogos";
+import { mensajeDeError } from "../../Utils/api";
 
 interface LineaVista {
   id: number;

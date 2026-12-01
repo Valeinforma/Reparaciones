@@ -1,12 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
 import type ICliente from "../Interfaces/ICliente";
-import { pedirApi } from "../utils/api";
+import type { IClienteInput } from "../Interfaces/ICliente";
+import { pedirApi } from "../Utils/api";
 import useCarga from "./useCarga";
 import useEliminados from "./useEliminados";
 
 const URL_BASE = "/api/clientes";
-
-type IClienteInput = Omit<ICliente, "id" | "fechaAlta" | "totalEquipos">;
 
 export default function useClientesApi() {
   const [clientes, setClientes] = useState<ICliente[]>([]);

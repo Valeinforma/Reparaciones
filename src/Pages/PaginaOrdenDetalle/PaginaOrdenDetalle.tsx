@@ -1,8 +1,8 @@
 import { useParams } from "react-router-dom";
-import { OrdenDetalleProvider } from "../OrdenDetalleContext/OrdenDetalleProvider";
-import OrdenDetalle from "../OrdenDetalle/OrdenDetalle";
+import { OrdenDetalleProvider } from "../../Components/OrdenDetalleContext/OrdenDetalleProvider";
+import OrdenDetalle from "../../Components/OrdenDetalle/OrdenDetalle";
 
-export default function AppOrdenDetalle() {
+export default function PaginaOrdenDetalle() {
   const { id } = useParams<{ id: string }>();
   const ordenId = Number(id);
 

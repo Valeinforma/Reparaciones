@@ -6,9 +6,9 @@ import CardHeader from "@mui/material/CardHeader";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import EstadoBadge from "../EstadoBadge/EstadoBadge";
-import type { IEquipo } from "../../Hooks/useEquiposApi";
+import type IEquipo from "../../Interfaces/IEquipo";
 import { useEquipoContext } from "../EquipoContext/EquipoContext";
-import { avisoExito, confirmar } from "../../utils/dialogos";
+import { avisoExito, confirmar } from "../../Utils/dialogos";
 
 interface EquipoProps {
   equipo: IEquipo;

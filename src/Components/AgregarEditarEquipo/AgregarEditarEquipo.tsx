@@ -7,9 +7,10 @@ import TextField from "@mui/material/TextField";
 import Modal from "../Modal/Modal";
 import { useEquipoContext } from "../EquipoContext/EquipoContext";
 import { useClienteContext } from "../ClienteContext/ClienteContext";
-import type { IEquipo, IEquipoInput } from "../../Hooks/useEquiposApi";
-import { avisoExito } from "../../utils/dialogos";
-import { mensajeDeError } from "../../utils/api";
+import type IEquipo from "../../Interfaces/IEquipo";
+import type { IEquipoInput } from "../../Interfaces/IEquipo";
+import { avisoExito } from "../../Utils/dialogos";
+import { mensajeDeError } from "../../Utils/api";
 
 interface AgregarEditarEquipoProps {
   inicial: IEquipo | null;

@@ -6,8 +6,8 @@ import TextField from "@mui/material/TextField";
 import Modal from "../Modal/Modal";
 import { useClienteContext } from "../ClienteContext/ClienteContext";
 import type ICliente from "../../Interfaces/ICliente";
-import { avisoExito } from "../../utils/dialogos";
-import { mensajeDeError } from "../../utils/api";
+import { avisoExito } from "../../Utils/dialogos";
+import { mensajeDeError } from "../../Utils/api";
 
 
 interface AgregarEditarClienteProps {

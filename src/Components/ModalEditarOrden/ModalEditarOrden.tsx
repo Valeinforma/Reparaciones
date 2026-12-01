@@ -5,9 +5,9 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Modal from "../Modal/Modal";
 import { useOrdenDetalleContext } from "../OrdenDetalleContext/OrdenDetalleContext";
-import { paraInputFecha } from "../../Hooks/useOrdenesApi";
-import { avisoExito } from "../../utils/dialogos";
-import { mensajeDeError } from "../../utils/api";
+import { paraInputFecha } from "../../Utils/formato";
+import { avisoExito } from "../../Utils/dialogos";
+import { mensajeDeError } from "../../Utils/api";
 
 export default function ModalEditarOrden({
   onCerrar,

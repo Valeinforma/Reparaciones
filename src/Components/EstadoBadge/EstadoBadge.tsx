@@ -1,8 +1,6 @@
 import Chip from "@mui/material/Chip";
-import {
-  ETIQUETAS_ESTADO,
-  type EstadoOrden,
-} from "../../Hooks/useOrdenesApi";
+import { ETIQUETAS_ESTADO } from "../../Utils/estados";
+import type { EstadoOrden } from "../../Interfaces/IOrden";
 
 const COLORES: Record<
   EstadoOrden,

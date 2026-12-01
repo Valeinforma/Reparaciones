@@ -7,7 +7,7 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import { iniciarSesion, useSesion } from "../../Hooks/useSesion";
 import "./Login.css";
-import { mensajeDeError } from "../../utils/api";
+import { mensajeDeError } from "../../Utils/api";
 
 export default function Login() {
   const sesion = useSesion();

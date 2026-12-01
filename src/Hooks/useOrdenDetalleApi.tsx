@@ -1,21 +1,18 @@
-
 import { useState, useEffect, useCallback } from "react";
+import type IOrden from "../Interfaces/IOrden";
 import type {
   EstadoOrden,
-  IOrden,
   IOrdenEstadoInput,
   IOrdenUpdateInput,
-  IRepuesto,
-  IServicio,
-} from "./useOrdenesApi";
-import { headersSesion } from "./useSesion";
-import { API_BASE } from "../utils/config";
+  TipoLinea,
+} from "../Interfaces/IOrden";
+import type IRepuesto from "../Interfaces/IRepuesto";
+import type IServicio from "../Interfaces/IServicio";
+import useCarga from "./useCarga";
 import useEliminados from "./useEliminados";
-import { pedirApi, mensajeDeError } from "../utils/api";
+import { ErrorApi, pedirApi } from "../Utils/api";
 
 const URL_BASE = "/api/ordenes";
-
-export type TipoLinea = "servicio" | "repuesto";
 
 interface LineaEnvio {
   itemId: number;
@@ -47,33 +44,42 @@ export default function useOrdenDetalleApi(id: number) {
   const [servicios, setServicios] = useState<IServicio[]>([]);
   const [repuestos, setRepuestos] = useState<IRepuesto[]>([]);
   const [sinPermisoRepuestos, setSinPermisoRepuestos] = useState(false);
-  const [cargando, setCargando] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { cargando, error, ejecutar } = useCarga(true);
 
   const [openEditar, setOpenEditar] = useState(false);
   const [lineaNueva, setLineaNueva] = useState<TipoLinea | null>(null);
 
-  const cargarOrden = useCallback(async () => {
-    setCargando(true);
-    setError(null);
-    try {
-      setOrden(await pedirApi<IOrden>(`${URL_BASE}/${id}`, "Error al obtener la orden"));
-    } catch (err) {
-      setError(mensajeDeError(err));
-    } finally {
-      setCargando(false);
-    }
-  }, [id]);
+  const cargarOrden = useCallback(
+    () =>
+      ejecutar(async () => {
+        const datos = await pedirApi<IOrden>(`${URL_BASE}/${id}`, "Error al obtener la orden");
+        setOrden(datos);
+        return datos;
+      }).catch(() => undefined),
+    [ejecutar, id],
+  );
 
+  // Los catálogos son opcionales: si fallan, el detalle igual se muestra.
+  // Un 403 en repuestos significa que este usuario no los tiene habilitados.
   const cargarCatalogos = useCallback(async () => {
-    const opciones = { headers: headersSesion() };
-    const [resServicios, resRepuestos] = await Promise.all([
-      fetch(API_BASE + "/api/servicios?soloActivos=true", opciones).catch(() => null),
-      fetch(API_BASE + "/api/repuestos?soloActivos=true", opciones).catch(() => null),
+    const [resServicios, resRepuestos] = await Promise.allSettled([
+      pedirApi<IServicio[]>("/api/servicios?soloActivos=true", "Error al obtener los servicios"),
+      pedirApi<IRepuesto[]>("/api/repuestos?soloActivos=true", "Error al obtener los repuestos"),
     ]);
-    if (resServicios?.ok) setServicios(await resServicios.json());
-    if (resRepuestos?.ok) setRepuestos(await resRepuestos.json());
-    else if (resRepuestos?.status === 403) setSinPermisoRepuestos(true);
+
+    if (resServicios.status === "fulfilled" && Array.isArray(resServicios.value)) {
+      setServicios(resServicios.value);
+    }
+
+    if (resRepuestos.status === "fulfilled" && Array.isArray(resRepuestos.value)) {
+      setRepuestos(resRepuestos.value);
+    } else if (
+      resRepuestos.status === "rejected" &&
+      resRepuestos.reason instanceof ErrorApi &&
+      resRepuestos.reason.estado === 403
+    ) {
+      setSinPermisoRepuestos(true);
+    }
   }, []);
 
   const editarOrden = useCallback(

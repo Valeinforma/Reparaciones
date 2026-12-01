@@ -1,29 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
-import type { EstadoOrden } from "./useOrdenesApi";
-import { pedirApi } from "../utils/api";
+import type IEquipo from "../Interfaces/IEquipo";
+import type { IEquipoInput } from "../Interfaces/IEquipo";
+import { pedirApi } from "../Utils/api";
 import useCarga from "./useCarga";
 import useEliminados from "./useEliminados";
-
-export interface IEquipo {
-  id: number;
-  clienteId: number;
-  tipo: string | null;
-  marca: string | null;
-  modelo: string | null;
-  numeroSerie: string | null;
-  descripcion: string | null;
-  clienteNombre: string;
-  ordenEstado: EstadoOrden | null;
-}
-
-export interface IEquipoInput {
-  clienteId: number;
-  tipo?: string | null;
-  marca?: string | null;
-  modelo?: string | null;
-  numeroSerie?: string | null;
-  descripcion?: string | null;
-}
 
 const URL_BASE = "/api/equipos";
 
