@@ -46,6 +46,8 @@ export default function OrdenDetalle() {
     cambiarEstado,
     quitarLinea,
     eliminarOrden,
+    restaurarOrden,
+    eliminada,
     openEditar,
     setOpenEditar,
     lineaNueva,
@@ -134,10 +136,10 @@ export default function OrdenDetalle() {
 
   const pedirEliminar = () =>
     confirmarYEjecutar(
-      `¿Eliminar la orden ${orden.numeroOrden}? Se restaurará el stock de los repuestos usados y no se puede deshacer.`,
-      "Sí, eliminarlo",
+      `¿Eliminar la orden ${orden.numeroOrden}? Podés restaurarla desde la Papelera.`,
+      "Sí, eliminarla",
       async () => {
-        await eliminarOrden();
+        eliminarOrden();
         navigate("/ordenes", { replace: true });
       },
       "Orden eliminada",
@@ -175,11 +177,34 @@ export default function OrdenDetalle() {
           <Button variant="outlined" onClick={() => setOpenEditar(true)}>
             Editar datos
           </Button>
-          <Button variant="contained" color="error" onClick={pedirEliminar}>
-            Eliminar
-          </Button>
+          {!eliminada && (
+            <Button variant="contained" color="error" onClick={pedirEliminar}>
+              Eliminar
+            </Button>
+          )}
         </Stack>
       </Box>
+
+      {eliminada && (
+        <Alert
+          severity="warning"
+          sx={{ mb: 2 }}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={() => {
+                restaurarOrden();
+                avisoExito("Orden restaurada");
+              }}
+            >
+              Restaurar
+            </Button>
+          }
+        >
+          Esta orden está en la papelera.
+        </Alert>
+      )}
 
       {errorAccion && (
         <Alert severity="error" sx={{ mb: 2 }} onClose={() => setErrorAccion(null)}>

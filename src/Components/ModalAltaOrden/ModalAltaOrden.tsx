@@ -9,6 +9,7 @@ import Modal from "../Modal/Modal";
 import { useOrdenContext } from "../OrdenContext/OrdenContext";
 import { useClienteContext } from "../ClienteContext/ClienteContext";
 import { useSesion } from "../../Hooks/useSesion";
+import useEliminados from "../../Hooks/useEliminados";
 import type { IEquipo } from "../../Hooks/useEquiposApi";
 import { describirEquipo, type IOrdenInput } from "../../Hooks/useOrdenesApi";
 import { avisoExito } from "../../utils/dialogos";
@@ -21,6 +22,8 @@ interface ModalAltaOrdenProps {
 export default function ModalAltaOrden({ onCerrar }: ModalAltaOrdenProps) {
   const { agregarOrden } = useOrdenContext();
   const { clientes } = useClienteContext();
+  const clientesEliminados = useEliminados("clientes").ids;
+  const equiposEliminados = useEliminados("equipos").ids;
   const sesion = useSesion();
   const navigate = useNavigate();
 
@@ -48,14 +51,14 @@ export default function ModalAltaOrden({ onCerrar }: ModalAltaOrdenProps) {
     let vivo = true;
     setCargandoEquipos(true);
     pedirApi<IEquipo[]>(`/api/equipos?clienteId=${clienteId}`, "Error al obtener los equipos")
-      .then((datos) => vivo && setEquipos(datos))
+      .then((datos) => vivo && setEquipos(datos.filter((equipo) => !equiposEliminados.has(equipo.id))))
       .catch((err) => vivo && setErrorEquipos(mensajeDeError(err)))
       .finally(() => vivo && setCargandoEquipos(false));
 
     return () => {
       vivo = false;
     };
-  }, [clienteId]);
+  }, [clienteId, equiposEliminados]);
 
   async function alGuardar(e: React.FormEvent) {
     e.preventDefault();
@@ -114,11 +117,13 @@ export default function ModalAltaOrden({ onCerrar }: ModalAltaOrdenProps) {
               autoFocus
             >
               <MenuItem value={0}>Seleccioná un cliente…</MenuItem>
-              {clientes.map((cliente) => (
-                <MenuItem key={cliente.id} value={cliente.id}>
-                  {cliente.nombre} {cliente.apellido}
-                </MenuItem>
-              ))}
+              {clientes
+                .filter((cliente) => !clientesEliminados.has(cliente.id))
+                .map((cliente) => (
+                  <MenuItem key={cliente.id} value={cliente.id}>
+                    {cliente.nombre} {cliente.apellido}
+                  </MenuItem>
+                ))}
             </TextField>
 
             <TextField

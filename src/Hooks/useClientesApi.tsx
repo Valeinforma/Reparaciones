@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import type ICliente from "../Interfaces/ICliente";
 import { pedirApi } from "../utils/api";
 import useCarga from "./useCarga";
+import useEliminados from "./useEliminados";
 
 const URL_BASE = "/api/clientes";
 
@@ -10,6 +11,8 @@ type IClienteInput = Omit<ICliente, "id" | "fechaAlta" | "totalEquipos">;
 export default function useClientesApi() {
   const [clientes, setClientes] = useState<ICliente[]>([]);
   const { cargando, error, ejecutar } = useCarga();
+  const eliminados = useEliminados("clientes");
+  const [verEliminados, setVerEliminados] = useState(false);
 
   const [busqueda, setBusqueda] = useState("");
   const [openModal, setOpenModal] = useState(false);
@@ -53,16 +56,6 @@ export default function useClientesApi() {
     [ejecutar],
   );
 
-  const eliminarCliente = useCallback(
-    (id: number) =>
-      ejecutar(async () => {
-        await pedirApi(`${URL_BASE}/${id}`, "Error al eliminar el cliente", {
-          method: "DELETE",
-        });
-        setClientes((actuales) => actuales.filter((c) => c.id !== id));
-      }),
-    [ejecutar],
-  );
 
   useEffect(() => {
     obtenerClientes();
@@ -75,7 +68,12 @@ export default function useClientesApi() {
     obtenerClientes,
     agregarCliente,
     editarCliente,
-    eliminarCliente,
+    eliminarCliente: eliminados.eliminar,
+    restaurarCliente: eliminados.restaurar,
+    estaEliminado: eliminados.estaEliminado,
+    eliminados: eliminados.ids,
+    verEliminados,
+    setVerEliminados,
     busqueda,
     setBusqueda,
     openModal,

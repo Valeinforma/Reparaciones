@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import Box from "@mui/material/Box";
+import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
 import { useEquipoContext } from "../EquipoContext/EquipoContext";
 import Buscador from "../Buscador/Buscador";
 import EstadoListado from "../EstadoListado/EstadoListado";
@@ -19,25 +21,30 @@ export default function EquiposList() {
     setOpenModal,
     equipoSeleccionado,
     setEquipoSeleccionado,
+    eliminados,
+    verEliminados,
+    setVerEliminados,
   } = useEquipoContext();
 
   const equiposVisibles = useMemo(() => {
     const termino = busqueda.trim().toLowerCase();
 
-    if (!termino) return equipos;
-
-    return equipos.filter((equipo) =>
-      [
-        equipo.tipo,
-        equipo.marca,
-        equipo.modelo,
-        equipo.numeroSerie,
-        equipo.clienteNombre,
-      ]
-        .filter((campo): campo is string => Boolean(campo))
-        .some((campo) => campo.toLowerCase().includes(termino)),
-    );
-  }, [equipos, busqueda]);
+    return equipos
+      .filter((equipo) => eliminados.has(equipo.id) === verEliminados)
+      .filter(
+        (equipo) =>
+          !termino ||
+          [
+            equipo.tipo,
+            equipo.marca,
+            equipo.modelo,
+            equipo.numeroSerie,
+            equipo.clienteNombre,
+          ]
+            .filter((campo): campo is string => Boolean(campo))
+            .some((campo) => campo.toLowerCase().includes(termino)),
+      );
+  }, [equipos, busqueda, eliminados, verEliminados]);
 
   function abrirModal(equipo: (typeof equipos)[number] | null) {
     setEquipoSeleccionado(equipo);
@@ -53,17 +60,34 @@ export default function EquiposList() {
           placeholder="Buscar por tipo, marca, modelo, serie o cliente…"
         />
 
-        <Button variant="contained" onClick={() => abrirModal(null)}>
-          + Nuevo equipo
-        </Button>
+        <Stack direction="row" spacing={1}>
+          <Button
+            variant="outlined"
+            color={verEliminados ? "primary" : "inherit"}
+            onClick={() => setVerEliminados(!verEliminados)}
+          >
+            {verEliminados ? "← Volver al listado" : `Papelera (${eliminados.size})`}
+          </Button>
+          {!verEliminados && (
+            <Button variant="contained" onClick={() => abrirModal(null)}>
+              + Nuevo equipo
+            </Button>
+          )}
+        </Stack>
       </div>
+
+      {verEliminados && (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          Papelera: los equipos eliminados. Solo se ocultan en este navegador; podés restaurarlos cuando quieras.
+        </Alert>
+      )}
 
       <EstadoListado
         cargando={cargando}
         error={error}
         total={equipos.length}
         visibles={equiposVisibles.length}
-        mensajeVacio={busqueda ? "Ningún equipo coincide con la búsqueda." : "Todavía no hay equipos cargados."}
+        mensajeVacio={busqueda ? "Ningún equipo coincide con la búsqueda." : verEliminados ? "No hay equipos en la papelera." : "Todavía no hay equipos cargados."}
         onReintentar={() => obtenerEquipos()}
       />
 

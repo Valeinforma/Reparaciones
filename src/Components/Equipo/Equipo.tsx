@@ -8,12 +8,7 @@ import Typography from "@mui/material/Typography";
 import EstadoBadge from "../EstadoBadge/EstadoBadge";
 import type { IEquipo } from "../../Hooks/useEquiposApi";
 import { useEquipoContext } from "../EquipoContext/EquipoContext";
-import {
-  avisoError,
-  avisoExito,
-  confirmar,
-} from "../../utils/dialogos";
-import { mensajeDeError } from "../../utils/api";
+import { avisoExito, confirmar } from "../../utils/dialogos";
 
 interface EquipoProps {
   equipo: IEquipo;
@@ -21,7 +16,8 @@ interface EquipoProps {
 }
 
 export default function Equipo({ equipo, onEditar }: EquipoProps) {
-  const { eliminarEquipo } = useEquipoContext();
+  const { eliminarEquipo, restaurarEquipo, estaEliminado } = useEquipoContext();
+  const eliminado = estaEliminado(equipo.id);
 
   const nombre =
     [equipo.tipo, equipo.marca, equipo.modelo].filter(Boolean).join(" ") ||
@@ -29,17 +25,18 @@ export default function Equipo({ equipo, onEditar }: EquipoProps) {
 
   async function onEliminar() {
     const confirmado = await confirmar(
-      `¿Eliminar el equipo "${nombre}"? Esta acción no se puede deshacer.`,
+      `¿Eliminar el equipo "${nombre}"? Podés restaurarlo desde la Papelera.`,
     );
 
     if (!confirmado) return;
 
-    try {
-      await eliminarEquipo(equipo.id);
-      avisoExito("Equipo eliminado");
-    } catch (err) {
-      avisoError(mensajeDeError(err));
-    }
+    eliminarEquipo(equipo.id);
+    avisoExito("Equipo eliminado");
+  }
+
+  function onRestaurar() {
+    restaurarEquipo(equipo.id);
+    avisoExito("Equipo restaurado");
   }
 
   return (
@@ -71,17 +68,25 @@ export default function Equipo({ equipo, onEditar }: EquipoProps) {
       </CardContent>
 
       <CardActions sx={{ justifyContent: "center", flexWrap: "wrap", gap: 1 }}>
-        <Button size="small" variant="contained" onClick={onEditar}>
-          Editar
-        </Button>
-        <Button
-          size="small"
-          variant="outlined"
-          color="error"
-          onClick={onEliminar}
-        >
-          Eliminar
-        </Button>
+        {!eliminado && (
+          <Button size="small" variant="contained" onClick={onEditar}>
+            Editar
+          </Button>
+        )}
+        {eliminado ? (
+          <Button size="small" variant="contained" color="success" onClick={onRestaurar}>
+            Restaurar
+          </Button>
+        ) : (
+          <Button
+            size="small"
+            variant="outlined"
+            color="error"
+            onClick={onEliminar}
+          >
+            Eliminar
+          </Button>
+        )}
       </CardActions>
     </Card>
   );

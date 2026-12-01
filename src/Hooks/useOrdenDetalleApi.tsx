@@ -10,6 +10,7 @@ import type {
 } from "./useOrdenesApi";
 import { headersSesion } from "./useSesion";
 import { API_BASE } from "../utils/config";
+import useEliminados from "./useEliminados";
 import { pedirApi, mensajeDeError } from "../utils/api";
 
 const URL_BASE = "/api/ordenes";
@@ -124,9 +125,10 @@ export default function useOrdenDetalleApi(id: number) {
     [orden, editarOrden],
   );
 
-  const eliminarOrden = useCallback(async () => {
-    await pedirApi(`${URL_BASE}/${id}`, "Error al eliminar la orden", { method: "DELETE" });
-  }, [id]);
+  const { eliminar, restaurar, estaEliminado } = useEliminados("ordenes");
+  const eliminada = estaEliminado(id);
+  const eliminarOrden = useCallback(() => eliminar(id), [eliminar, id]);
+  const restaurarOrden = useCallback(() => restaurar(id), [restaurar, id]);
 
   useEffect(() => {
     cargarOrden();
@@ -146,6 +148,8 @@ export default function useOrdenDetalleApi(id: number) {
     agregarLinea,
     quitarLinea,
     eliminarOrden,
+    restaurarOrden,
+    eliminada,
     openEditar,
     setOpenEditar,
     lineaNueva,

@@ -7,12 +7,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type ICliente from "../../Interfaces/ICliente";
 import { useClienteContext } from "../ClienteContext/ClienteContext";
-import {
-  avisoError,
-  avisoExito,
-  confirmar,
-} from "../../utils/dialogos";
-import { mensajeDeError } from "../../utils/api";
+import { avisoExito, confirmar } from "../../utils/dialogos";
 
 interface ClienteProps {
   cliente: ICliente;
@@ -25,21 +20,23 @@ export default function Cliente({
   onEditar,
   onVerEquipos,
 }: ClienteProps) {
-  const { eliminarCliente } = useClienteContext();
+  const { eliminarCliente, restaurarCliente, estaEliminado } = useClienteContext();
+  const eliminado = estaEliminado(cliente.id);
 
   async function onEliminar() {
     const confirmado = await confirmar(
-      `¿Eliminar a ${cliente.nombre} ${cliente.apellido}? Esta acción no se puede deshacer.`,
+      `¿Eliminar a ${cliente.nombre} ${cliente.apellido}? Podés restaurarlo desde la Papelera.`,
     );
 
     if (!confirmado) return;
 
-    try {
-      await eliminarCliente(cliente.id);
-      avisoExito("Cliente eliminado");
-    } catch (err) {
-      avisoError(mensajeDeError(err));
-    }
+    eliminarCliente(cliente.id);
+    avisoExito("Cliente eliminado");
+  }
+
+  function onRestaurar() {
+    restaurarCliente(cliente.id);
+    avisoExito("Cliente restaurado");
   }
 
   return (
@@ -68,17 +65,25 @@ export default function Cliente({
         <Button size="small" variant="outlined" onClick={onVerEquipos}>
           Equipos
         </Button>
-        <Button size="small" variant="contained" onClick={onEditar}>
-          Editar
-        </Button>
-        <Button
-          size="small"
-          variant="outlined"
-          color="error"
-          onClick={onEliminar}
-        >
-          Eliminar
-        </Button>
+        {!eliminado && (
+          <Button size="small" variant="contained" onClick={onEditar}>
+            Editar
+          </Button>
+        )}
+        {eliminado ? (
+          <Button size="small" variant="contained" color="success" onClick={onRestaurar}>
+            Restaurar
+          </Button>
+        ) : (
+          <Button
+            size="small"
+            variant="outlined"
+            color="error"
+            onClick={onEliminar}
+          >
+            Eliminar
+          </Button>
+        )}
       </CardActions>
     </Card>
   );

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import type { EstadoOrden } from "./useOrdenesApi";
 import { pedirApi } from "../utils/api";
 import useCarga from "./useCarga";
+import useEliminados from "./useEliminados";
 
 export interface IEquipo {
   id: number;
@@ -29,6 +30,8 @@ const URL_BASE = "/api/equipos";
 export default function useEquiposApi() {
   const [equipos, setEquipos] = useState<IEquipo[]>([]);
   const { cargando, error, ejecutar } = useCarga();
+  const eliminados = useEliminados("equipos");
+  const [verEliminados, setVerEliminados] = useState(false);
 
   const [busqueda, setBusqueda] = useState("");
   const [openModal, setOpenModal] = useState(false);
@@ -71,16 +74,6 @@ export default function useEquiposApi() {
     [ejecutar, obtenerEquipos],
   );
 
-  const eliminarEquipo = useCallback(
-    (id: number) =>
-      ejecutar(async () => {
-        await pedirApi(`${URL_BASE}/${id}`, "Error al eliminar el equipo", {
-          method: "DELETE",
-        });
-        setEquipos((actuales) => actuales.filter((e) => e.id !== id));
-      }),
-    [ejecutar],
-  );
 
   useEffect(() => {
     obtenerEquipos();
@@ -93,7 +86,12 @@ export default function useEquiposApi() {
     obtenerEquipos,
     agregarEquipo,
     editarEquipo,
-    eliminarEquipo,
+    eliminarEquipo: eliminados.eliminar,
+    restaurarEquipo: eliminados.restaurar,
+    estaEliminado: eliminados.estaEliminado,
+    eliminados: eliminados.ids,
+    verEliminados,
+    setVerEliminados,
     busqueda,
     setBusqueda,
     openModal,

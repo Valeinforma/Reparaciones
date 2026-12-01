@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import Box from "@mui/material/Box";
+import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
 import { useOrdenContext } from "../OrdenContext/OrdenContext";
 import Buscador from "../Buscador/Buscador";
 import EstadoListado from "../EstadoListado/EstadoListado";
@@ -17,12 +19,17 @@ export default function OrdenesList() {
     setBusqueda,
     openModal,
     setOpenModal,
+    eliminados,
+    verEliminados,
+    setVerEliminados,
   } = useOrdenContext();
 
   const ordenesVisibles = useMemo(() => {
     const termino = busqueda.trim().toLowerCase();
 
     return ordenes.filter((orden) => {
+      if (eliminados.has(orden.id) !== verEliminados) return false;
+
       if (!termino) return true;
 
       return [
@@ -36,7 +43,7 @@ export default function OrdenesList() {
         .filter((campo): campo is string => Boolean(campo))
         .some((campo) => campo.toLowerCase().includes(termino));
     });
-  }, [ordenes, busqueda]);
+  }, [ordenes, busqueda, eliminados, verEliminados]);
 
   return (
     <section>
@@ -47,17 +54,34 @@ export default function OrdenesList() {
           placeholder="Buscar por número, cliente o número de serie…"
         />
 
-        <Button variant="contained" onClick={() => setOpenModal(true)}>
-          + Nueva orden
-        </Button>
+        <Stack direction="row" spacing={1}>
+          <Button
+            variant="outlined"
+            color={verEliminados ? "primary" : "inherit"}
+            onClick={() => setVerEliminados(!verEliminados)}
+          >
+            {verEliminados ? "← Volver al listado" : `Papelera (${eliminados.size})`}
+          </Button>
+          {!verEliminados && (
+            <Button variant="contained" onClick={() => setOpenModal(true)}>
+              + Nueva orden
+            </Button>
+          )}
+        </Stack>
       </div>
+
+      {verEliminados && (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          Papelera: las órdenes eliminados. Solo se ocultan en este navegador; podés restaurarlos cuando quieras.
+        </Alert>
+      )}
 
       <EstadoListado
         cargando={cargando}
         error={error}
         total={ordenes.length}
         visibles={ordenesVisibles.length}
-        mensajeVacio={busqueda ? "Ninguna orden coincide con la búsqueda." : "Todavía no hay órdenes cargadas."}
+        mensajeVacio={busqueda ? "Ninguna orden coincide con la búsqueda." : verEliminados ? "No hay órdenes en la papelera." : "Todavía no hay órdenes cargadas."}
         onReintentar={() => obtenerOrdenes()}
       />
 

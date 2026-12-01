@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { pedirApi } from "../utils/api";
 import useCarga from "./useCarga";
+import useEliminados from "./useEliminados";
 
 export type EstadoOrden =
   | "Recibido"
@@ -163,6 +164,8 @@ const URL_BASE = "/api/ordenes";
 export default function useOrdenesApi() {
   const [ordenes, setOrdenes] = useState<IOrden[]>([]);
   const { cargando, error, ejecutar } = useCarga();
+  const eliminados = useEliminados("ordenes");
+  const [verEliminados, setVerEliminados] = useState(false);
 
   const [busqueda, setBusqueda] = useState("");
   const [openModal, setOpenModal] = useState(false);
@@ -190,16 +193,6 @@ export default function useOrdenesApi() {
     [ejecutar],
   );
 
-  const eliminarOrden = useCallback(
-    (id: number) =>
-      ejecutar(async () => {
-        await pedirApi(`${URL_BASE}/${id}`, "Error al eliminar la orden", {
-          method: "DELETE",
-        });
-        setOrdenes((actuales) => actuales.filter((o) => o.id !== id));
-      }),
-    [ejecutar],
-  );
 
   useEffect(() => {
     obtenerOrdenes();
@@ -211,7 +204,12 @@ export default function useOrdenesApi() {
     error,
     obtenerOrdenes,
     agregarOrden,
-    eliminarOrden,
+    eliminarOrden: eliminados.eliminar,
+    restaurarOrden: eliminados.restaurar,
+    estaEliminado: eliminados.estaEliminado,
+    eliminados: eliminados.ids,
+    verEliminados,
+    setVerEliminados,
     busqueda,
     setBusqueda,
     openModal,

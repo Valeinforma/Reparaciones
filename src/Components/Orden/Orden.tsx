@@ -13,33 +13,30 @@ import {
   formatearMoneda,
   type IOrden,
 } from "../../Hooks/useOrdenesApi";
-import {
-  avisoError,
-  avisoExito,
-  confirmar,
-} from "../../utils/dialogos";
-import { mensajeDeError } from "../../utils/api";
+import { avisoExito, confirmar } from "../../utils/dialogos";
 
 interface OrdenProps {
   orden: IOrden;
 }
 
 export default function Orden({ orden }: OrdenProps) {
-  const { eliminarOrden } = useOrdenContext();
+  const { eliminarOrden, restaurarOrden, estaEliminado } = useOrdenContext();
+  const eliminado = estaEliminado(orden.id);
 
   async function onEliminar() {
     const confirmado = await confirmar(
-      `¿Eliminar la orden ${orden.numeroOrden}? Se restaurará el stock de los repuestos usados y no se puede deshacer.`,
+      `¿Eliminar la orden ${orden.numeroOrden}? Podés restaurarla desde la Papelera.`,
     );
 
     if (!confirmado) return;
 
-    try {
-      await eliminarOrden(orden.id);
-      avisoExito("Orden eliminada");
-    } catch (err) {
-      avisoError(mensajeDeError(err));
-    }
+    eliminarOrden(orden.id);
+    avisoExito("Orden eliminada");
+  }
+
+  function onRestaurar() {
+    restaurarOrden(orden.id);
+    avisoExito("Orden restaurada");
   }
 
   return (
@@ -81,14 +78,20 @@ export default function Orden({ orden }: OrdenProps) {
         >
           Ver detalle
         </Button>
-        <Button
-          size="small"
-          variant="outlined"
-          color="error"
-          onClick={onEliminar}
-        >
-          Eliminar
-        </Button>
+        {eliminado ? (
+          <Button size="small" variant="contained" color="success" onClick={onRestaurar}>
+            Restaurar
+          </Button>
+        ) : (
+          <Button
+            size="small"
+            variant="outlined"
+            color="error"
+            onClick={onEliminar}
+          >
+            Eliminar
+          </Button>
+        )}
       </CardActions>
     </Card>
   );
