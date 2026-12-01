@@ -63,6 +63,11 @@ export default function Orden({ orden }: OrdenProps) {
               orden.equipoModelo,
             )}
           </Typography>
+          {orden.problemaReportado && (
+            <Typography variant="body2" color="text.secondary">
+              {orden.problemaReportado}
+            </Typography>
+          )}
           <Typography variant="body1" sx={{ fontWeight: 700, mt: 0.5 }}>
             {formatearMoneda(orden.costo)}
           </Typography>
