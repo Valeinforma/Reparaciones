@@ -131,23 +131,4 @@ public class EquiposController(AppDbContext db) : ControllerBase
 
         return Ok(new { mensaje = "Equipo actualizado" });
     }
-
-    [HttpDelete("{id:int}")]
-    public async Task<IActionResult> Eliminar(int id)
-    {
-        var equipo = await db.Equipos.FindAsync(id);
-
-        if (equipo is null)
-            return NotFound(new { mensaje = "Equipo no encontrado" });
-
-        var tieneOrdenes = await db.OrdenesServicio.AnyAsync(o => o.EquipoId == id);
-
-        if (tieneOrdenes)
-            return Conflict(new { mensaje = "No se puede eliminar: el equipo tiene órdenes de servicio" });
-
-        db.Equipos.Remove(equipo);
-        await db.SaveChangesAsync();
-
-        return Ok(new { mensaje = "Equipo eliminado" });
-    }
 }

@@ -39,8 +39,7 @@ public class OrdenesController(AppDbContext db) : ControllerBase
             .OrderByDescending(o => o.Id)
             .ToListAsync();
 
-        var facturas = await FacturasVigentes(ordenes.Select(o => o.Id).ToList());
-        return Ok(ordenes.Select(o => Mapear(o, facturas)));
+        return Ok(ordenes.Select(Mapear));
     }
 
     [HttpGet("{id:int}")]
@@ -51,24 +50,7 @@ public class OrdenesController(AppDbContext db) : ControllerBase
         if (orden is null)
             return NotFound(new { mensaje = "Orden no encontrada" });
 
-        var facturas = await FacturasVigentes([orden.Id]);
-        return Ok(Mapear(orden, facturas));
-    }
-
-    // Técnicos asignables como responsables de una orden (activos y
-    // con rol Tecnico). Lo usan todos los roles al crear una orden:
-    // GET /api/usuarios es solo Admin.
-    [HttpGet("tecnicos")]
-    public async Task<IActionResult> Tecnicos()
-    {
-        var tecnicos = await db.Usuarios
-            .AsNoTracking()
-            .Where(u => u.Activo && u.Rol == Roles.Tecnico)
-            .OrderBy(u => u.Nombre)
-            .Select(u => new TecnicoDto(u.Id, u.Nombre, u.Email))
-            .ToListAsync();
-
-        return Ok(tecnicos);
+        return Ok(Mapear(orden));
     }
 
     [HttpPost]
@@ -117,7 +99,7 @@ public class OrdenesController(AppDbContext db) : ControllerBase
         await db.SaveChangesAsync();
 
         var creada = await CargarOrden(orden.Id);
-        return CreatedAtAction(nameof(Obtener), new { id = orden.Id }, Mapear(creada!, []));
+        return CreatedAtAction(nameof(Obtener), new { id = orden.Id }, Mapear(creada!));
     }
 
     [HttpPut("{id:int}")]
@@ -129,10 +111,6 @@ public class OrdenesController(AppDbContext db) : ControllerBase
             return NotFound(new { mensaje = "Orden no encontrada" });
 
         var detallesEnviados = request.DetallesServicios is not null || request.DetallesRepuestos is not null;
-
-        // Facturada: el presupuesto queda congelado (la factura copió sus líneas).
-        if ((detallesEnviados || request.Costo.HasValue) && await TieneFacturaVigente(orden.Id))
-            return BadRequest(new { mensaje = "La orden ya está facturada: anulá la factura para modificar el presupuesto" });
 
         orden.ProblemaReportado = request.ProblemaReportado;
         orden.FechaEstimada = NormalizarFecha(request.FechaEstimada);
@@ -194,24 +172,6 @@ public class OrdenesController(AppDbContext db) : ControllerBase
         return Ok(new { mensaje = $"Orden en estado '{request.Estado}'" });
     }
 
-    [HttpDelete("{id:int}")]
-    public async Task<IActionResult> Eliminar(int id)
-    {
-        var orden = await CargarOrden(id);
-
-        if (orden is null)
-            return NotFound(new { mensaje = "Orden no encontrada" });
-
-        if (await db.Facturas.AnyAsync(f => f.OrdenId == id))
-            return BadRequest(new { mensaje = "La orden tiene facturas asociadas y no se puede eliminar (podés cancelarla)" });
-
-        RestaurarStock(orden);
-        db.OrdenesServicio.Remove(orden);
-        await db.SaveChangesAsync();
-
-        return Ok(new { mensaje = "Orden eliminada" });
-    }
-
     private async Task<OrdenServicio?> CargarOrden(int id)
         => await db.OrdenesServicio
             .Include(o => o.Equipo).ThenInclude(e => e.Cliente)
@@ -228,20 +188,6 @@ public class OrdenesController(AppDbContext db) : ControllerBase
         => fecha is null
             ? null
             : DateTime.SpecifyKind(fecha.Value.Date.AddHours(12), DateTimeKind.Utc);
-
-    private Task<bool> TieneFacturaVigente(int ordenId)
-        => db.Facturas.AnyAsync(f => f.OrdenId == ordenId && f.Estado == EstadoFactura.Emitida);
-
-    private async Task<Dictionary<int, (int Id, string Numero)>> FacturasVigentes(List<int> ordenIds)
-    {
-        var vigentes = await db.Facturas
-            .AsNoTracking()
-            .Where(f => f.Estado == EstadoFactura.Emitida && ordenIds.Contains(f.OrdenId))
-            .Select(f => new { f.OrdenId, f.Id, f.Numero })
-            .ToListAsync();
-
-        return vigentes.ToDictionary(f => f.OrdenId, f => (f.Id, f.Numero));
-    }
 
     private async Task<string> GenerarNumeroOrden()
     {
@@ -349,12 +295,7 @@ public class OrdenesController(AppDbContext db) : ControllerBase
         }
     }
 
-    private static OrdenResponseDto Mapear(
-        OrdenServicio o,
-        Dictionary<int, (int Id, string Numero)> facturas)
-    {
-        var tieneFactura = facturas.TryGetValue(o.Id, out var factura);
-        return new(
+    private static OrdenResponseDto Mapear(OrdenServicio o) => new(
         o.Id,
         o.NumeroOrden,
         o.EquipoId,
@@ -382,8 +323,5 @@ public class OrdenesController(AppDbContext db) : ControllerBase
         o.DetallesRepuestos
             .Select(d => new OrdenRepuestoDetalleResponseDto(
                 d.Id, d.RepuestoId, d.Repuesto?.Nombre ?? "", d.Cantidad, d.Precio, d.Subtotal))
-            .ToList(),
-        tieneFactura ? factura.Id : null,
-        tieneFactura ? factura.Numero : null);
-    }
+            .ToList());
 }

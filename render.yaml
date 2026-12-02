@@ -25,9 +25,3 @@ services:
     envVars:
       - key: ConnectionStrings__DefaultConnection
         sync: false
-      - key: Supabase__Url
-        sync: false
-      - key: Supabase__ServiceKey
-        sync: false
-      - key: Supabase__Bucket
-        sync: false

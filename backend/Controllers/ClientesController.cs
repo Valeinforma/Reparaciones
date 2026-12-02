@@ -107,23 +107,4 @@ public class ClientesController(AppDbContext db) : ControllerBase
 
         return Ok(new { mensaje = "Cliente actualizado" });
     }
-
-    [HttpDelete("{id:int}")]
-    public async Task<IActionResult> Eliminar(int id)
-    {
-        var cliente = await db.Clientes
-            .Include(c => c.Equipos)
-            .FirstOrDefaultAsync(c => c.Id == id);
-
-        if (cliente is null)
-            return NotFound(new { mensaje = "Cliente no encontrado" });
-
-        if (cliente.Equipos.Count > 0)
-            return Conflict(new { mensaje = "No se puede eliminar: el cliente tiene equipos asociados" });
-
-        db.Clientes.Remove(cliente);
-        await db.SaveChangesAsync();
-
-        return Ok(new { mensaje = "Cliente eliminado" });
-    }
 }

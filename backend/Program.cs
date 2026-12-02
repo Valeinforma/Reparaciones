@@ -30,24 +30,6 @@ builder.Services.AddAuthorization();
 
 builder.Services.AddScoped<AuthService>();
 
-// Verificación de ID tokens de Firebase (login con Google) y envío
-// de emails de recuperación (Resend). Ambos usan HttpClient tipado.
-builder.Services.Configure<FirebaseOptions>(
-    builder.Configuration.GetSection(FirebaseOptions.Seccion));
-builder.Services.AddHttpClient<FirebaseAuthService>(cliente =>
-{
-    cliente.Timeout = TimeSpan.FromSeconds(15);
-});
-
-// Storage de Supabase (imágenes del catálogo): options desde la
-// sección "Supabase" + HttpClient tipado para la Storage API.
-builder.Services.Configure<SupabaseStorageOptions>(
-    builder.Configuration.GetSection(SupabaseStorageOptions.Seccion));
-builder.Services.AddHttpClient<SupabaseStorageService>(cliente =>
-{
-    cliente.Timeout = TimeSpan.FromSeconds(30);
-});
-
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
@@ -137,8 +119,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 // Oculto de la documentación (Swagger): es solo el health check, pero
-// aparecía como un grupo "Backend" con un solo endpoint. Sigue
-// respondiendo igual en "/" (Render y /api/salud lo usan).
+// aparecía como un grupo "Backend" con un solo endpoint. Es la única
+// ruta fuera de /api: la usa Render para ver si el servicio responde.
 app.MapGet("/", () => Results.Ok(new { servicio = "API TechFix Manager", estado = "OK" }))
     .ExcludeFromDescription();
 
