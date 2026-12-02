@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useSesion } from "../../Hooks/useSesion";
-import Header from "../../Components/Header/Header";
+import Header from "../../Components/BarraNavegacion/Header";
 import "./Layout.css";
 
 export default function Layout() {

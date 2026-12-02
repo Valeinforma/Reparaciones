@@ -4,7 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import "./index.css";
-import App from "./Components/App/App";
+import App from "./Components/Rutas/App";
 import { tema } from "./theme";
 
 createRoot(document.getElementById("root")!).render(

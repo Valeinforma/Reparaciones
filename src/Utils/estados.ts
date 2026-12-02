@@ -1,6 +1,5 @@
 import type { EstadoOrden } from "../Interfaces/IOrden";
 
-// Orden en que avanza una reparación. "Cancelado" queda fuera: es una salida, no un paso.
 export const FLUJO_ESTADOS: EstadoOrden[] = [
   "Recibido",
   "EnDiagnostico",
