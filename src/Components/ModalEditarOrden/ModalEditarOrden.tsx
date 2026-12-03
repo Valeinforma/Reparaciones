@@ -4,7 +4,7 @@ import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Modal from "../ModalBase/Modal";
-import { useOrdenDetalleContext } from "../ContextDetalleOrden/OrdenDetalleContext";
+import { useOrdenDetalleContext } from "../OrdenDetalleContext/OrdenDetalleContext";
 import { paraInputFecha } from "../../Utils/formato";
 import { avisoExito } from "../../Utils/dialogos";
 import { mensajeDeError } from "../../Utils/api";

@@ -3,11 +3,11 @@ import Box from "@mui/material/Box";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import { useEquipoContext } from "../ContextEquipos/EquipoContext";
+import { useEquipoContext } from "../EquipoContext/EquipoContext";
 import Buscador from "../Buscador/Buscador";
-import EstadoListado from "../EstadoLista/EstadoListado";
+import EstadoListado from "../EstadoListado/EstadoListado";
 import Equipo from "../TarjetaEquipo/Equipo";
-import AgregarEditarEquipo from "../ModalEquipo/AgregarEditarEquipo";
+import AgregarEditarEquipo from "../AgregarEditarEquipo/AgregarEditarEquipo";
 
 export default function EquiposList() {
   const {

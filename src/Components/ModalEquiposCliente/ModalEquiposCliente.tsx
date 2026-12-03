@@ -5,7 +5,7 @@ import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Modal from "../ModalBase/Modal";
-import EstadoBadge from "../EtiquetaEstado/EstadoBadge";
+import EstadoBadge from "../EstadoBadge/EstadoBadge";
 import type ICliente from "../../Interfaces/ICliente";
 import useEquiposDeCliente from "../../Hooks/useEquiposDeCliente";
 

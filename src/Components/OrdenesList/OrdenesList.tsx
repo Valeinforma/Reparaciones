@@ -3,11 +3,11 @@ import Box from "@mui/material/Box";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import { useOrdenContext } from "../ContextOrdenes/OrdenContext";
+import { useOrdenContext } from "../OrdenContext/OrdenContext";
 import Buscador from "../Buscador/Buscador";
-import EstadoListado from "../EstadoLista/EstadoListado";
+import EstadoListado from "../EstadoListado/EstadoListado";
 import Orden from "../TarjetaOrden/Orden";
-import ModalAltaOrden from "../ModalNuevaOrden/ModalAltaOrden";
+import ModalAltaOrden from "../ModalAltaOrden/ModalAltaOrden";
 
 export default function OrdenesList() {
   const {

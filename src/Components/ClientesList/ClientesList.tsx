@@ -3,12 +3,12 @@ import Box from "@mui/material/Box";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import { useClienteContext } from "../ContextClientes/ClienteContext";
+import { useClienteContext } from "../ClienteContext/ClienteContext";
 import Buscador from "../Buscador/Buscador";
-import EstadoListado from "../EstadoLista/EstadoListado";
+import EstadoListado from "../EstadoListado/EstadoListado";
 import Cliente from "../TarjetaCliente/Cliente";
-import AgregarEditarCliente from "../ModalCliente/AgregarEditarCliente";
-import ModalEquiposCliente from "../ModalEquiposDeCliente/ModalEquiposCliente";
+import AgregarEditarCliente from "../AgregarEditarCliente/AgregarEditarCliente";
+import ModalEquiposCliente from "../ModalEquiposCliente/ModalEquiposCliente";
 
 export default function ClientesList() {
   const {

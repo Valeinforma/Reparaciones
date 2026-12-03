@@ -4,7 +4,7 @@ import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Modal from "../ModalBase/Modal";
-import { useClienteContext } from "../ContextClientes/ClienteContext";
+import { useClienteContext } from "../ClienteContext/ClienteContext";
 import type ICliente from "../../Interfaces/ICliente";
 import { avisoExito } from "../../Utils/dialogos";
 import { mensajeDeError } from "../../Utils/api";

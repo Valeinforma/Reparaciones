@@ -7,7 +7,7 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import Modal from "../ModalBase/Modal";
-import { useOrdenDetalleContext } from "../ContextDetalleOrden/OrdenDetalleContext";
+import { useOrdenDetalleContext } from "../OrdenDetalleContext/OrdenDetalleContext";
 import { formatearMoneda } from "../../Utils/formato";
 import type { TipoLinea } from "../../Interfaces/IOrden";
 import { avisoExito } from "../../Utils/dialogos";

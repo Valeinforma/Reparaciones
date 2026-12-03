@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { OrdenDetalleProvider } from "../../Components/ContextDetalleOrden/OrdenDetalleProvider";
+import { OrdenDetalleProvider } from "../../Components/OrdenDetalleContext/OrdenDetalleProvider";
 import OrdenDetalle from "../../Components/DetalleOrden/OrdenDetalle";
 
 export default function PaginaOrdenDetalle() {

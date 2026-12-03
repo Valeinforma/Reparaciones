@@ -5,9 +5,9 @@ import CardContent from "@mui/material/CardContent";
 import CardHeader from "@mui/material/CardHeader";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import EstadoBadge from "../EtiquetaEstado/EstadoBadge";
+import EstadoBadge from "../EstadoBadge/EstadoBadge";
 import type IEquipo from "../../Interfaces/IEquipo";
-import { useEquipoContext } from "../ContextEquipos/EquipoContext";
+import { useEquipoContext } from "../EquipoContext/EquipoContext";
 import { avisoExito, confirmar } from "../../Utils/dialogos";
 
 interface EquipoProps {
@@ -25,7 +25,7 @@ export default function Equipo({ equipo, onEditar }: EquipoProps) {
 
   async function onEliminar() {
     const confirmado = await confirmar(
-      `¿Eliminar el equipo "${nombre}"? Podés restaurarlo desde la Papelera.`,
+      `¿Eliminar el equipo "${nombre}"? Podés restaurarlo con el botón Restaurar.`,
     );
 
     if (!confirmado) return;
